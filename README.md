@@ -35,10 +35,12 @@ from that one commit and checks each installed version and source commit.
 
 - **Upgrade**: change `rev` and `version` together, then `./dev/bootstrap`, `./dev/flow doctor`,
   `./dev/flow demo --fake`. If doctor reports an unsupported schema, migrate or stay on the old pin.
-- **Roll back**: restore the previous `rev`/`version` and run `./dev/bootstrap`. A failed install keeps
-  the previous one.
+- **Roll back**: restore the previous `rev`/`version` and run `./dev/bootstrap`. A failed or interrupted
+  install keeps the previous one; concurrent bootstraps wait for each other.
 - **Errors** are reported as a *permission* error (repository missing or unreadable; check with
-  `git ls-remote <url>`), a *network* error, or a *pin* error (unknown SHA, wrong version).
+  `git ls-remote <url>`), a *network* error, a *pin* error (unknown SHA, wrong version, a schema the
+  runtime cannot read), or *other* with the redacted message. Credentials and query strings in a URL
+  are never printed.
 
 ## Developing the runtime alongside a project
 ```bash
