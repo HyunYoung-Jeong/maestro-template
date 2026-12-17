@@ -20,6 +20,11 @@ private fork, bootstrap uses only your existing git credentials (SSH key, creden
 ```
 If the runtime is not installed, `./dev/flow doctor` prints the install command.
 
+**With a coding agent:** open Claude Code or Codex in the new repository and ask it to initialize the
+project. `AGENTS.md` gives it the whole sequence (install, checks, project rules and skills, a first
+run from `orchestration/examples/`) and marks the steps that need your answer: models and spending,
+Slack, and pushing.
+
 ## The runtime pin
 `[runtime]` in `orchestration/config.toml` pins the runtime:
 

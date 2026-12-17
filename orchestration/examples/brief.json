@@ -1,0 +1,26 @@
+{
+  "schema_version": 2,
+  "run_id": "REPLACE_WITH_RUN_ID",
+  "brief_version": 1,
+  "source": "request.md",
+  "context_ref": "context-v1.json",
+  "decision_refs": [],
+  "clarifications": [],
+  "goal": "slugify(text) lowercases text and joins its words with '-'",
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "basis": [],
+      "given": "the text 'Hello World'",
+      "when": "slugify is called",
+      "then": "it returns 'hello-world'"
+    }
+  ],
+  "constraints": [
+    "standard library only"
+  ],
+  "delegated_decisions": [
+    "internal function layout"
+  ],
+  "open_questions": []
+}

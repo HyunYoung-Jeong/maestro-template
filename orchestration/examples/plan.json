@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "run_id": "REPLACE_WITH_RUN_ID",
+  "brief_version": 1,
+  "plan_version": 1,
+  "mode": "claude_lead",
+  "routing_ref": "routing-v1.json",
+  "memory_ref": "memory-snapshot-v1.json",
+  "review_policy_ref": "review-policy-v1.json",
+  "context_defaults": {
+    "lead": "L2"
+  },
+  "review_slots": [
+    {
+      "slot_id": "R-1",
+      "scope_id": "T-1",
+      "reviewer": "codex",
+      "mode": "independent",
+      "level": "L1",
+      "required": true,
+      "phases": [
+        "initial"
+      ]
+    }
+  ],
+  "specialist_jobs": [],
+  "reason": "One small change: Claude leads, Codex reviews.",
+  "contract_refs": [],
+  "tasks": [
+    {
+      "task_id": "T-1",
+      "owner": "claude",
+      "reviewer": "codex",
+      "controller": "headless",
+      "owned_paths": [
+        "src/app/slug.py",
+        "tests/test_slug.py"
+      ],
+      "deliverable": "slugify(text) with a unit test",
+      "criteria": [
+        "AC-1"
+      ]
+    }
+  ],
+  "integration": {
+    "owner": "claude",
+    "owned_paths": [],
+    "checks": [
+      "unit"
+    ]
+  },
+  "budget": {
+    "max_review_rounds": 2,
+    "max_review_calls": 2
+  }
+}
