@@ -44,7 +44,9 @@ Steps marked **[ask]** need the human's answer first; do everything else on your
    `[adapters] mode = "real"`; and limits under `[review]` (`max_real_calls`, `max_usd`,
    `timeout_seconds`). Never switch to `"real"` without that approval.
 7. **Slack approvals [ask, optional].** If the human wants to answer questions from their phone and
-   `./dev/flow slack serve --help` works on this pin, add
+   `./dev/flow slack serve --help` works on this pin: add `extras = ["slack"]` to `[runtime]` and
+   rerun `./dev/bootstrap` (this installs `slack_sdk`; it is the one `[runtime]` edit you may make
+   without an upgrade request), then add
    ```toml
    [slack]
    approver_config = "~/.config/maestro/slack-approver.json"

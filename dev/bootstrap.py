@@ -205,7 +205,45 @@ def read_pin():
             or any(type(v) is not int for v in schemas.values())):
         raise Fail("pin", f"[runtime] schemas must be exactly {{brief = N, plan = N}} with integer versions, "
                           f"not {schemas!r}")
-    return {"git": git, "rev": rev, "version": version, "schemas": schemas}
+    extras = pin.get("extras", [])
+    if not isinstance(extras, list) or not all(isinstance(x, str) and re.fullmatch(r"[a-z0-9][a-z0-9_-]*", x)
+                                               for x in extras):
+        raise Fail("pin", f"[runtime] extras must be a list of extra names such as [\"slack\"], not {extras!r}")
+    return {"git": git, "rev": rev, "version": version, "schemas": schemas, "extras": sorted(set(extras))}
+
+
+def config_extras():
+    """The pin's extras for a dev install; [] when the config or the pin is unreadable."""
+    try:
+        extras = tomllib.loads(CONFIG.read_text("utf-8")).get("runtime", {}).get("extras", [])
+    except (OSError, tomllib.TOMLDecodeError, AttributeError):
+        return []
+    return sorted({x for x in extras if isinstance(x, str) and re.fullmatch(r"[a-z0-9][a-z0-9_-]*", x)}) \
+        if isinstance(extras, list) else []
+
+
+EXTRAS_CHECK = r"""
+import importlib.metadata as md, json, re, sys
+want, dist = json.loads(sys.argv[1]), md.distribution("maestro-runtime")
+known = set(dist.metadata.get_all("Provides-Extra") or [])
+for x in want:
+    if x not in known:
+        print(f"runtime has no extra {x!r} (it has {sorted(known)})"); sys.exit(0)
+    for req in dist.requires or []:
+        if re.search(r"extra\s*==\s*['\"]" + re.escape(x) + r"['\"]", req):
+            name = re.match(r"[A-Za-z0-9._-]+", req).group(0)
+            try:
+                md.distribution(name)
+            except md.PackageNotFoundError:
+                print(f"{name} (extra {x!r}) is not installed"); sys.exit(0)
+"""
+
+
+def extras_problem(env, extras):
+    if not extras:
+        return None
+    code, out = run([python(env), "-I", "-c", EXTRAS_CHECK, json.dumps(extras)])
+    return out.strip() or None if code == 0 else "cannot check the runtime extras"
 
 
 def python(env):
@@ -249,7 +287,7 @@ def pin_problem(env, pin):
         if pin["schemas"][kind] not in have:
             return (f"runtime {version} does not read {kind} schema v{pin['schemas'][kind]} (it reads {have}): "
                     "migrate the project or pin another runtime")
-    return None
+    return extras_problem(env, pin.get("extras", []))
 
 
 def remove(path):
@@ -364,7 +402,9 @@ def install_pin(pin):
         return
     check_access(pin["git"])
     say(f"installing maestro-runtime {pin['version']} from {pin['git']} @ {pin['rev']}")
-    reqs = [f"{n} @ git+{pin['git']}@{pin['rev']}" + (f"#subdirectory={sub}" if sub else "") for n, sub in PACKAGES]
+    extra = f"[{','.join(pin['extras'])}]" if pin.get("extras") else ""
+    reqs = [f"{n}{'' if sub else extra} @ git+{pin['git']}@{pin['rev']}" + (f"#subdirectory={sub}" if sub else "")
+            for n, sub in PACKAGES]
     try:
         build("toolenv", pin["rev"][:12], lambda new: pip_install(new, reqs, f"git+{pin['git']}@{pin['rev']}"),
               lambda new: pin_problem(new, pin), "pin")
@@ -386,9 +426,11 @@ def install_dev(src):
         du = ((installed(new) or {}).get("maestro-runtime") or {}).get("direct_url") or {}
         if not (du.get("dir_info") or {}).get("editable") or du.get("url") != src.as_uri():
             return f"maestro-runtime is not an editable install of {src}"
-        return None
+        return extras_problem(new, extras)
 
-    args = [x for _, sub in PACKAGES for x in ("-e", str(src / sub) if sub else str(src))]
+    extras = config_extras()
+    extra = f"[{','.join(extras)}]" if extras else ""
+    args = [x for _, sub in PACKAGES for x in ("-e", str(src / sub) if sub else f"{src}{extra}")]
     try:
         build("toolenv-dev", "dev", lambda new: pip_install(new, args, f"editable {src}"), verify, "other")
     except Fail:

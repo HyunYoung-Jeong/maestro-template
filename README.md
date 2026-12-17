@@ -34,6 +34,7 @@ Slack, and pushing.
 | `rev` | full 40-hex commit SHA, never a branch or tag |
 | `version` | exact `maestro-runtime` version at that commit |
 | `schemas` | spec schema versions this project's runs use (`brief`, `plan`) |
+| `extras` | optional: runtime extras to install, e.g. `["slack"]` for `slack serve` (adds `slack_sdk`) |
 
 `./dev/bootstrap` (a `python3 -I` trampoline into `dev/bootstrap.py`) installs `maestro-runtime`,
 `maestro-memory-interface` and `maestro-semantic-memory` from that one commit into a versioned venv
