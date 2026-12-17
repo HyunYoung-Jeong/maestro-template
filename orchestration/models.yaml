@@ -1,0 +1,47 @@
+# Model registry and role policy. A null model_id is unconfigured: real calls for that role are blocked.
+# astra is the only preset model ID (Codex default). The agy effort_maps follow `agy models` (1.5.32).
+schema_version: 1
+registry:
+  # agy effort = model-ID suffix (agy encodes effort in the model ID); Carbon has no xhigh, so `extra` is unsupported.
+  neon:
+    adapter: antigravity
+    model_id: null
+    effort_map: {low: {model_id: gemini-4-neon-low}, medium: {model_id: gemini-4-neon-medium},
+                 high: {model_id: gemini-4-neon-high}, extra: {model_id: gemini-4-neon-xhigh}}
+  carbon:
+    adapter: antigravity
+    model_id: null
+    effort_map: {low: {model_id: gemini-4-carbon-low}, medium: {model_id: gemini-4-carbon-medium},
+                 high: {model_id: gemini-4-carbon-high}, extra: unsupported}
+  hydrogen:
+    adapter: antigravity
+    model_id: null
+    effort_map: {low: {model_id: gemini-4-hydrogen-low}, medium: {model_id: gemini-4-hydrogen-medium},
+                 high: {model_id: gemini-4-hydrogen-high}, extra: {model_id: gemini-4-hydrogen-xhigh}}
+  opus: {adapter: claude, model_id: null}
+  sonnet: {adapter: claude, model_id: null}
+  haiku: {adapter: claude, model_id: null}
+  astra: {adapter: codex, model_id: gpt-6.3-astra}
+  codex_worker_model: {adapter: codex, model_id: null}
+  codex_research_model: {adapter: codex, model_id: null}
+roles:
+  chief_orchestrator: {model_ref: neon, effort: high, fallback: []}
+  human_interface: {model_ref: neon, effort: medium, fallback: []}
+  strategic_advisor: {model_ref: carbon, effort: high, fallback: []}
+  academic_writer: {model_ref: carbon, effort: high, fallback: []}
+  operations_assistant:
+    model_ref: hydrogen
+    effort: low
+    fallback:
+      - {model_ref: neon, effort: medium, approval: preapproved_low_risk}
+  claude_lead: {model_ref: opus, effort: high, fallback: []}
+  claude_reviewer: {model_ref: opus, effort: high, fallback: []}
+  codex_lead: {model_ref: astra, effort: high, fallback: []}
+  codex_reviewer: {model_ref: astra, effort: high, fallback: []}
+  claude_worker: {model_ref: sonnet, effort: medium, fallback: []}
+  claude_research: {model_ref: haiku, effort: low, fallback: []}
+  codex_worker: {model_ref: codex_worker_model, effort: medium, fallback: []}
+  codex_research: {model_ref: codex_research_model, effort: low, fallback: []}
+policy:
+  max_attempts_per_job: 2
+  allow_unverified_effort: false

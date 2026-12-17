@@ -1,0 +1,20 @@
+# Bootstraps the pinned runtime (never a dev override) and runs the offline checks.
+# Status: unverified until this repository is pushed and the workflow has run on GitHub.
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  maestro:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bootstrap the pinned runtime
+        run: ./dev/bootstrap --release
+      - name: Doctor
+        run: ./dev/flow doctor
+      - name: Fake demo (no model calls)
+        run: ./dev/flow demo --fake

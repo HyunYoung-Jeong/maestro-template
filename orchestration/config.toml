@@ -1,0 +1,21 @@
+# Maestro project configuration. See README.md.
+
+[runtime]
+# The runtime this project is pinned to. Upgrade or roll back by changing git/rev/version together,
+# then: ./dev/bootstrap && ./dev/flow doctor && ./dev/flow demo --fake
+git = "https://github.com/HyunYoung-Jeong/maestro.git"
+rev = "0000000000000000000000000000000000000000"  # full 40-hex maestro commit SHA (all zeros: not set yet)
+version = "0.1.0"                                  # maestro-runtime version at that commit
+schemas = {brief = 2, plan = 3}                    # spec schema versions this project's runs use
+
+[adapters]
+# "fake" makes no model calls. Switch to "real" only after orchestration/models.yaml names a
+# model_id for every role your plans use (see README.md).
+mode = "fake"
+
+[review]
+wait_seconds = 60
+
+# Checks a plan may name in integration.checks (keys of [checks]). Example:
+# [checks.unit]
+# command = ["python3", "-m", "unittest", "discover", "-s", "tests"]

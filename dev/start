@@ -1,0 +1,3 @@
+#!/bin/sh
+# Open (or re-attach to) the project's tmux session: the same as `./dev/flow start`.
+exec "$(dirname "$0")/flow" start "$@"

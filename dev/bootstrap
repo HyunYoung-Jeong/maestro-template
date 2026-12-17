@@ -1,0 +1,249 @@
+#!/usr/bin/env python3
+"""Install the Maestro runtime this project is pinned to. Python 3.11+ standard library only.
+
+  ./dev/bootstrap               install the [runtime] pin of orchestration/config.toml into .maestro/toolenv/
+  ./dev/bootstrap --dev PATH    editable install of a local maestro checkout into .maestro/toolenv-dev/
+                                (the dev override; the pin is not changed). MAESTRO_RUNTIME_DEV=PATH does
+                                the same when no option is given.
+  ./dev/bootstrap --release     turn the dev override off and use the pin install again
+
+The pin install puts maestro-runtime and its two memory packages (packages/memory-interface,
+packages/semantic-memory) from the same `git+<url>@<rev>` into a fresh venv, then checks each
+installed version and source commit (PEP 610 direct_url.json). A failed upgrade keeps the previous
+install. Failures are reported as a permission, network or pin error. Only your existing git
+credentials are used; credentials in a URL are never printed.
+"""
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import venv
+from pathlib import Path
+
+if sys.version_info < (3, 11):
+    sys.exit("bootstrap: Python 3.11 or newer is required (found %s)" % sys.version.split()[0])
+
+import tomllib  # noqa: E402  (3.11+)
+
+ROOT = Path(__file__).resolve().parent.parent
+STATE = ROOT / ".maestro"
+CONFIG = ROOT / "orchestration" / "config.toml"
+PACKAGES = (("maestro-runtime", ""), ("maestro-memory-interface", "packages/memory-interface"),
+            ("maestro-semantic-memory", "packages/semantic-memory"))
+EXIT = {"install": 1, "permission": 3, "network": 4, "pin": 5}
+NETWORK = ("could not resolve host", "failed to connect", "connection timed out", "connection refused",
+           "network is unreachable", "operation timed out", "temporary failure in name resolution",
+           "connection reset")
+PIN = ("not our ref", "did not match any", "not a tree", "unable to read tree", "bad object",
+       "couldn't find remote ref", "no such commit")
+HELP = {"permission": "The repository does not exist or you cannot read it. Check access with "
+                      "`git ls-remote <url>`; for SSH load your key, for HTTPS run `gh auth login`. "
+                      "Bootstrap uses only your existing git credentials.",
+        "network": "Check your network connection, then run ./dev/bootstrap again.",
+        "pin": "Fix [runtime] in orchestration/config.toml (git, rev = full 40-hex commit SHA, "
+               "version = that commit's maestro-runtime version), then run ./dev/bootstrap again.",
+        "install": "See the output above."}
+VERIFY = """import json, sys
+from importlib import metadata
+out = {}
+for name in json.loads(sys.argv[1]):
+    try:
+        d = metadata.distribution(name)
+    except metadata.PackageNotFoundError:
+        out[name] = None
+        continue
+    raw = d.read_text("direct_url.json")
+    out[name] = {"version": d.version, "direct_url": json.loads(raw) if raw else None}
+print(json.dumps(out))
+"""
+
+
+class Fail(Exception):
+    def __init__(self, kind, message, output=""):
+        super().__init__(message)
+        self.kind, self.output = kind, output
+
+
+def redact(text):
+    return re.sub(r"(://)[^/@\s]+@", r"\1***@", text)
+
+
+def strip_creds(url):
+    return re.sub(r"(://)[^/@\s]+@", r"\1", url)
+
+
+def say(msg):
+    print(redact(msg), file=sys.stderr, flush=True)
+
+
+def tool_env():
+    # never prompt for credentials; English git messages so failures can be classified
+    return {**os.environ, "GIT_TERMINAL_PROMPT": "0", "LC_ALL": "C", "LANGUAGE": ""}
+
+
+def run(argv):
+    p = subprocess.run(argv, capture_output=True, text=True, env=tool_env(), stdin=subprocess.DEVNULL)
+    return p.returncode, (p.stdout or "") + (p.stderr or "")
+
+
+def classify(output):
+    low = output.lower()
+    if any(s in low for s in NETWORK):
+        return "network"
+    if any(s in low for s in PIN):
+        return "pin"
+    return None
+
+
+def read_pin():
+    try:
+        pin = tomllib.loads(CONFIG.read_text("utf-8")).get("runtime")
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        raise Fail("pin", f"cannot read {CONFIG.relative_to(ROOT)}: {e}") from None
+    if not isinstance(pin, dict):
+        raise Fail("pin", "orchestration/config.toml has no [runtime] table")
+    git, rev, version = pin.get("git"), pin.get("rev"), pin.get("version")
+    if not isinstance(git, str) or not git or git.startswith("-"):
+        raise Fail("pin", f"[runtime] git must be a repository URL, not {git!r}")
+    if not isinstance(rev, str) or not re.fullmatch(r"[0-9a-f]{40}", rev) or rev == "0" * 40:
+        raise Fail("pin", f"[runtime] rev must be a full 40-hex commit SHA, not {rev!r} (the template ships "
+                          "a placeholder until a maestro commit is pinned)")
+    if not isinstance(version, str) or not version:
+        raise Fail("pin", "[runtime] version must be the exact maestro-runtime version")
+    return {"git": git, "rev": rev, "version": version}
+
+
+def python(env):
+    return env / "bin" / "python"
+
+
+def installed(env):
+    if not python(env).exists():
+        return None
+    code, out = run([str(python(env)), "-I", "-c", VERIFY, json.dumps([n for n, _ in PACKAGES])])
+    return json.loads(out) if code == 0 else None
+
+
+def pin_problem(env, pin):
+    """None when env holds all packages from git+pin.git@pin.rev with the pinned runtime version."""
+    found = installed(env)
+    if found is None:
+        return "no toolenv"
+    for name, _ in PACKAGES:
+        d = found.get(name)
+        if d is None:
+            return f"{name} is not installed"
+        du = d["direct_url"] or {}
+        vcs = du.get("vcs_info") or {}
+        if vcs.get("vcs") != "git" or vcs.get("commit_id") != pin["rev"]:
+            return f"{name} came from commit {vcs.get('commit_id')}, not the pinned rev {pin['rev']}"
+        if strip_creds(du.get("url", "")) != strip_creds(pin["git"]):
+            return f"{name} came from {du.get('url')}, not {pin['git']}"
+    version = found["maestro-runtime"]["version"]
+    if version != pin["version"]:
+        return f"commit {pin['rev']} has maestro-runtime {version}, but the pin says version {pin['version']}"
+    return None
+
+
+def make_venv(env):
+    venv.EnvBuilder(with_pip=True, clear=True).create(env)
+
+
+def pip_install(env, args, context):
+    code, out = run([str(python(env)), "-m", "pip", "--disable-pip-version-check", "--no-input",
+                     "install", "-q", *args])
+    if code != 0:
+        kind = classify(out) or "install"
+        raise Fail(kind, f"pip install failed ({context})", out)
+
+
+def check_access(url):
+    code, out = run(["git", "ls-remote", url, "HEAD"])
+    if code != 0:
+        kind = classify(out)
+        kind = "network" if kind == "network" else "permission"
+        raise Fail(kind, f"cannot read the runtime repository {url}", out)
+
+
+def install_pin(pin):
+    env = STATE / "toolenv"
+    if pin_problem(env, pin) is None:
+        say(f"runtime {pin['version']} @ {pin['rev']} is already installed in {env.relative_to(ROOT)}")
+        return
+    check_access(pin["git"])
+    prev = STATE / "toolenv.prev"
+    shutil.rmtree(prev, ignore_errors=True)
+    if env.exists():
+        env.rename(prev)  # restored below if the new install fails
+    try:
+        say(f"installing maestro-runtime {pin['version']} from {pin['git']} @ {pin['rev']}")
+        make_venv(env)
+        reqs = [f"{n} @ git+{pin['git']}@{pin['rev']}" + (f"#subdirectory={sub}" if sub else "")
+                for n, sub in PACKAGES]
+        pip_install(env, reqs, f"git+{pin['git']}@{pin['rev']}")
+        problem = pin_problem(env, pin)
+        if problem:
+            raise Fail("pin", problem)
+    except BaseException:
+        shutil.rmtree(env, ignore_errors=True)
+        if prev.exists():
+            prev.rename(env)
+            say("the previous install was kept")
+        raise
+    shutil.rmtree(prev, ignore_errors=True)
+    say(f"installed: maestro-runtime {pin['version']} @ {pin['rev']} (pin). Next: ./dev/flow doctor")
+
+
+def install_dev(path):
+    src = Path(path).expanduser().resolve()
+    if not (src / "pyproject.toml").is_file():
+        raise Fail("install", f"{src} is not a maestro checkout (no pyproject.toml)")
+    env = STATE / "toolenv-dev"
+    say(f"installing the dev override from {src} (editable; the pin is not changed)")
+    try:
+        make_venv(env)
+        pip_install(env, ["-e", str(src), *(x for _, sub in PACKAGES[1:] for x in ("-e", str(src / sub)))],
+                    f"editable {src}")
+        d = (installed(env) or {}).get("maestro-runtime") or {}
+        du = d.get("direct_url") or {}
+        if not (du.get("dir_info") or {}).get("editable") or du.get("url") != src.as_uri():
+            raise Fail("install", f"maestro-runtime in {env} is not an editable install of {src}")
+    except BaseException:
+        shutil.rmtree(env, ignore_errors=True)
+        raise
+    say(f"dev override on: {src}. ./dev/flow now runs it; ./dev/bootstrap --release returns to the pin")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="dev/bootstrap", description=__doc__.split("\n")[0])
+    g = ap.add_mutually_exclusive_group()
+    g.add_argument("--dev", metavar="PATH", help="editable install of a local maestro checkout (dev override)")
+    g.add_argument("--release", action="store_true", help="turn the dev override off; use the pin install")
+    args = ap.parse_args(argv)
+    dev = args.dev or (None if args.release else os.environ.get("MAESTRO_RUNTIME_DEV"))
+    STATE.mkdir(exist_ok=True)
+    try:
+        if dev:
+            install_dev(dev)
+            return 0
+        if args.release:
+            shutil.rmtree(STATE / "toolenv-dev", ignore_errors=True)
+            say("dev override off")
+        install_pin(read_pin())
+        if (STATE / "toolenv-dev").exists():
+            say("note: the dev override (.maestro/toolenv-dev) is still on; ./dev/bootstrap --release turns it off")
+        return 0
+    except Fail as e:
+        if e.output:
+            say("\n".join(e.output.strip().splitlines()[-15:]))
+        say(f"bootstrap: {e.kind} error: {e}")
+        say(HELP[e.kind])
+        return EXIT[e.kind]
+
+
+if __name__ == "__main__":
+    sys.exit(main())

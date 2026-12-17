@@ -1,0 +1,62 @@
+# Maestro project template
+
+A starting point for a project orchestrated by [Maestro](https://github.com/HyunYoung-Jeong/maestro),
+a multi-LLM orchestration runtime. Create your repository from this template, then add your product
+code (`src/`, `tests/`, `pyproject.toml`, ...) as usual. Maestro keeps its state in `.maestro/`
+(git-ignored) and its project settings in `orchestration/`.
+
+## Requirements
+Python 3.11+ as `python3`, git, and read access to the runtime repository named in
+`orchestration/config.toml`. The runtime repository is public, so no token is needed. If you pin a
+private fork, bootstrap uses only your existing git credentials (SSH key, credential helper,
+`gh auth login`); whoever uses your template needs read access to that fork.
+
+## First run
+```bash
+./dev/bootstrap          # install the pinned runtime into .maestro/toolenv/
+./dev/flow doctor        # runtime origin, pin/version/schema check, CLIs, models
+./dev/flow demo --fake   # the whole review loop on a throwaway example, no model calls
+./dev/start              # tmux session (optional)
+```
+If the runtime is not installed, `./dev/flow doctor` prints the install command.
+
+## The runtime pin
+`[runtime]` in `orchestration/config.toml` pins the runtime:
+
+| key | meaning |
+|---|---|
+| `git` | repository URL (no credentials) |
+| `rev` | full 40-hex commit SHA, never a branch or tag |
+| `version` | exact `maestro-runtime` version at that commit |
+| `schemas` | spec schema versions this project's runs use (`brief`, `plan`) |
+
+`./dev/bootstrap` installs `maestro-runtime`, `maestro-memory-interface` and `maestro-semantic-memory`
+from that one commit and checks each installed version and source commit.
+
+- **Upgrade**: change `rev` and `version` together, then `./dev/bootstrap`, `./dev/flow doctor`,
+  `./dev/flow demo --fake`. If doctor reports an unsupported schema, migrate or stay on the old pin.
+- **Roll back**: restore the previous `rev`/`version` and run `./dev/bootstrap`. A failed install keeps
+  the previous one.
+- **Errors** are reported as a *permission* error (repository missing or unreadable; check with
+  `git ls-remote <url>`), a *network* error, or a *pin* error (unknown SHA, wrong version).
+
+## Developing the runtime alongside a project
+```bash
+./dev/bootstrap --dev ../maestro   # editable install into .maestro/toolenv-dev/; the pin is unchanged
+./dev/bootstrap --release          # back to the pin install
+```
+`MAESTRO_RUNTIME_DEV=<path> ./dev/bootstrap` does the same as `--dev <path>`. While the override is on,
+`doctor` and the run records show `dev override: <path> @ <SHA>[, dirty]`. Runtime edits take effect
+without reinstalling. Results made this way are not release results; CI always uses the pin.
+
+## Models
+`[adapters] mode = "fake"` makes no model calls. To use real models, set a `model_id` (and an
+`effort_map` where needed) for each role in `orchestration/models.yaml`, then set `mode = "real"`.
+`orchestration/review-policy.yaml` sets which reviews each task needs.
+
+## Status
+| item | status |
+|---|---|
+| bootstrap pin install, `--dev`, `--release`, error classes; doctor pin checks | fake: tested offline against local `file://` runtime repos |
+| bootstrap from the public GitHub runtime | unverified until the pin is set to a pushed commit |
+| `.github/workflows/ci.yml` | unverified until this repository is pushed |

@@ -1,0 +1,11 @@
+# Risk-based review routing. This is the runtime's built-in default made explicit: every task gets
+# the counterpart's independent initial review. Add classes and path rules to require more.
+schema_version: 1
+default_class: routine
+classes:
+  routine:
+    min_slots:
+      - {mode: independent, phases: [initial]}
+    isolation: materialized_packet
+    reveal: after_all_initial
+rules: []
