@@ -30,8 +30,10 @@ If the runtime is not installed, `./dev/flow doctor` prints the install command.
 | `version` | exact `maestro-runtime` version at that commit |
 | `schemas` | spec schema versions this project's runs use (`brief`, `plan`) |
 
-`./dev/bootstrap` installs `maestro-runtime`, `maestro-memory-interface` and `maestro-semantic-memory`
-from that one commit and checks each installed version and source commit.
+`./dev/bootstrap` (a `python3 -I` trampoline into `dev/bootstrap.py`) installs `maestro-runtime`,
+`maestro-memory-interface` and `maestro-semantic-memory` from that one commit into a versioned venv
+under `.maestro/toolenv.d/`, verifies it (versions, source commit and URL, schemas, every installed
+file, every runtime module), and only then switches the `.maestro/toolenv` symlink to it.
 
 - **Upgrade**: change `rev` and `version` together, then `./dev/bootstrap`, `./dev/flow doctor`,
   `./dev/flow demo --fake`. If doctor reports an unsupported schema, migrate or stay on the old pin.

@@ -1,12 +1,14 @@
 #!/bin/sh
 # Thin entry point: run the INSTALLED runtime, never code from this (model-edited) working tree.
-# The dev override (.maestro/toolenv-dev, from ./dev/bootstrap --dev) wins over the pin
-# install (.maestro/toolenv). `python -I` keeps the working tree and PYTHON* variables off sys.path.
+# The dev override (.maestro/toolenv-dev, from ./dev/bootstrap --dev) wins over the pin install
+# (.maestro/toolenv). Each is a symlink that bootstrap switches atomically; it is resolved once here,
+# so a concurrent bootstrap can never hand this process a half-switched install. `python -I` keeps
+# the working tree, the user site and PYTHON* variables off sys.path.
 root=$(cd "$(dirname "$0")/.." && pwd)
 for env in toolenv-dev toolenv; do
-  py="$root/.maestro/$env/bin/python"
-  if [ -x "$py" ]; then
-    exec "$py" -I -m maestro.cli "$@"
+  dir=$(cd "$root/.maestro/$env" 2>/dev/null && pwd -P) || continue
+  if [ -x "$dir/bin/python" ]; then
+    exec "$dir/bin/python" -I -m maestro.cli "$@"
   fi
 done
 echo '{"ok": false, "error": {"code": "runtime_not_installed", "message": "the Maestro runtime is not installed in .maestro/toolenv", "install_command": "./dev/bootstrap", "then": "./dev/flow doctor"}}'
