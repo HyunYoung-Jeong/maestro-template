@@ -42,7 +42,9 @@ Steps marked **[ask]** need the human's answer first; do everything else on your
 6. **Models [ask].** Real runs cost money. Propose, and wait for approval of: a `model_id` (and
    `effort`) for each role the plans will use in `orchestration/models.yaml`;
    `[adapters] mode = "real"`; and limits under `[review]` (`max_real_calls`, `max_usd`,
-   `timeout_seconds`). Never switch to `"real"` without that approval.
+   `timeout_seconds`). Each role's effort needs an `effort_map` entry, or its real calls are blocked
+   (README.md "Models" has a setup that has run for real). Never switch to `"real"` without that
+   approval.
 7. **Slack approvals [ask, optional].** If the human wants to answer questions from their phone and
    `./dev/flow slack serve --help` works on this pin: add `extras = ["slack"]` to `[runtime]` and
    rerun `./dev/bootstrap` (this installs `slack_sdk`; it is the one `[runtime]` edit you may make
@@ -59,11 +61,14 @@ Steps marked **[ask]** need the human's answer first; do everything else on your
 ## Running a piece of work
 1. Write the request as plain text (see `orchestration/examples/request.md`), then
    `./dev/flow new --topic <short-name>` (prints `run_id`) and
-   `./dev/flow attach-request <run_id> --file <request.md>`.
+   `./dev/flow attach-request <run_id> --file <request.md>`. Keep the request, brief and plan out of
+   git (for example in `.maestro/drafts/`, which is ignored): `submit` freezes its own copies.
 2. Write `brief.json` and `plan.json` from `orchestration/examples/` (replace `REPLACE_WITH_RUN_ID`).
    - The brief: goal, acceptance criteria (`given`/`when`/`then`), constraints, the decisions the
      human delegates, and open questions. Anything you are unsure about goes in `open_questions`;
-     do not guess the human's intent.
+     do not guess the human's intent. The reviewer judges only against these criteria: give every
+     behaviour that matters (edge cases, errors, invalid input) its own criterion, or name it under
+     `delegated_decisions` if the lead may choose.
    - The plan: `mode` is `claude_lead`, `codex_lead` or `parallel`; each task has an `owner`, a
      `reviewer` from the other provider, and `owned_paths`; `integration.checks` names checks from
      `[checks]`; the budget caps review rounds and calls.
@@ -72,9 +77,14 @@ Steps marked **[ask]** need the human's answer first; do everything else on your
    what it rejects; do not work around a validation error.
 4. `./dev/flow drive <run_id>` runs implement → independent review → fixes until done or a stop.
    `./dev/flow status <run_id>` shows the state and open questions. To let the human watch, suggest
-   `./dev/start --run <run_id>` (tmux panes following Claude's and Codex's calls live; it never starts a run). A question is the human's: it is
-   answered with `./dev/flow decide <run_id> --question Q-n --file answer.json` or from Slack.
+   `./dev/start --run <run_id>` (tmux panes following Claude's and Codex's calls live; it never starts
+   a run; close an older session with `tmux kill-session` first, since `start` only re-attaches). A
+   question is the human's: it is answered with `./dev/flow decide <run_id> --question Q-n --file
+   answer.json` or from Slack.
 5. `./dev/flow metrics <run_id>` writes `metrics.json`. Report the result with its label.
+6. A run never changes the human's branch: the reviewed result is on `maestro/<run_id>/<task>`
+   (`maestro/<run_id>/integration` in `parallel` mode). Show the diff and merge it only with the
+   human's approval **[ask]**.
 
 ## Rules
 1. Stay inside the files your task owns. Product code and tests live in this repository's own
