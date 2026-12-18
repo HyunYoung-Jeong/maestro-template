@@ -16,7 +16,7 @@ private fork, bootstrap uses only your existing git credentials (SSH key, creden
 ./dev/bootstrap          # install the pinned runtime into .maestro/toolenv/
 ./dev/flow doctor        # runtime origin, pin/version/schema check, CLIs, models
 ./dev/flow demo --fake   # the whole review loop on a throwaway example, no model calls
-./dev/start              # tmux session (optional)
+./dev/start --run <run_id>  # tmux: Claude's and Codex's calls live, events, status (optional)
 ```
 If the runtime is not installed, `./dev/flow doctor` prints the install command.
 
