@@ -77,8 +77,8 @@ Steps marked **[ask]** need the human's answer first; do everything else on your
    what it rejects; do not work around a validation error.
 4. `./dev/flow drive <run_id>` runs implement → independent review → fixes until done or a stop.
    `./dev/flow status <run_id>` shows the state and open questions. To let the human watch, suggest
-   `./dev/start --run <run_id>` (tmux panes following Claude's and Codex's calls live; it never starts
-   a run; close an older session with `tmux kill-session` first, since `start` only re-attaches). A
+   `./dev/start --run <run_id>` (tmux panes following Claude's and Codex's calls live, one window per
+   run; it never starts a run). A
    question is the human's: it is answered with `./dev/flow decide <run_id> --question Q-n --file
    answer.json` or from Slack.
 5. `./dev/flow metrics <run_id>` writes `metrics.json`. Report the result with its label.

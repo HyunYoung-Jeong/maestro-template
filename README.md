@@ -55,9 +55,11 @@ git merge maestro/<run_id>/T-1                            # take the result into
 streamed live (file reads and edits, shell commands, messages, cost), the run's events, and its status.
 Opening it never starts anything: run the `drive` command it prints in the bottom-right pane (`$RUN`
 style shell variables are not set inside tmux). Keys: `Ctrl-b` then an arrow moves between panes,
-`Ctrl-b z` zooms one, `Ctrl-b [` scrolls (`q` ends), `Ctrl-b d` detaches. The session is per repository
-and re-running `start` only re-attaches it, so before watching a new run close the old one with
-`tmux kill-session` from one of its panes.
+`Ctrl-b z` zooms one, `Ctrl-b [` scrolls (`q` ends), `Ctrl-b d` detaches. There is one session per
+repository and one window per run, named by its run id: `start --run` for a new run adds its window
+(earlier windows, and a `drive` running in them, keep going), and for a run you already opened it just
+switches back. `Ctrl-b w` picks a window from a list; `Ctrl-b n` / `Ctrl-b p` go to the next / previous.
+`tmux kill-session` closes all of them.
 
 ## The runtime pin
 `[runtime]` in `orchestration/config.toml` pins the runtime:
@@ -115,6 +117,6 @@ roles:
 | item | status |
 |---|---|
 | bootstrap pin install, `--dev`, `--release`, error classes; doctor pin checks | fake: tested offline against local `file://` runtime repos |
-| bootstrap from the public GitHub runtime | real: a fresh copy installs the v0.3.0 pin from GitHub; doctor ok, `demo --fake` done |
+| bootstrap from the public GitHub runtime | real: a fresh copy installs the v0.3.1 pin from GitHub; doctor ok, `demo --fake` done, one tmux window per run |
 | a new project set up by Claude Code from `AGENTS.md`, then real `claude_lead` and `codex_lead` runs watched with `./dev/start` | real: both runs `done` in one round (2 calls each) |
 | `.github/workflows/ci.yml` | unverified until this repository is pushed |
