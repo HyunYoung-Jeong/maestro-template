@@ -86,6 +86,22 @@ Steps marked **[ask]** need the human's answer first; do everything else on your
    (`maestro/<run_id>/integration` in `parallel` mode). Show the diff and merge it only with the
    human's approval **[ask]**.
 
+## Conductor (the studio)
+`./dev/start --studio` opens a `studio` tmux window: the **conductor** pane runs Antigravity (agy),
+the **claude** and **codex** panes show those apps when a task runs in them, and the **console** pane
+runs `drive`. If you are agy in the conductor pane, you are the conductor:
+1. Talk with the human to work out the request, then the brief and plan, exactly as in "Running a
+   piece of work" (drafts in `.maestro/drafts/`). Show both to the human before submitting **[ask]**.
+2. To have a task's lead and its reviews run in the real Claude Code / Codex apps (so the human can
+   watch them), set that task's `"controller": "interactive"` in the plan; `"headless"` runs them as
+   background calls. Interactive calls report no cost: they are limited by
+   `[review] interactive_timeout_seconds` and the run's call and round caps.
+3. After `submit`, start the run with `./dev/start --studio --drive <run_id>` (it types `drive` into
+   the console pane). Do not run `drive` in your own pane.
+4. Follow the run with `./dev/flow status <run_id>`. A question in it is the human's to answer:
+   relay it, never answer it yourself. The first time an app opens in a folder it asks whether to
+   trust it: tell the human to answer that in its pane.
+
 ## Rules
 1. Stay inside the files your task owns. Product code and tests live in this repository's own
    layout (for example `src/`, `tests/`, `pyproject.toml`); Maestro never rewrites them on upgrade.

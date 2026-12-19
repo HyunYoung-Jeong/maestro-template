@@ -61,6 +61,15 @@ repository and one window per run, named by its run id: `start --run` for a new 
 switches back. `Ctrl-b w` picks a window from a list; `Ctrl-b n` / `Ctrl-b p` go to the next / previous.
 `tmux kill-session` closes all of them.
 
+**The studio** (`./dev/start --studio`) shows the real apps instead of streamed lines: Antigravity
+(agy) as the conductor you talk to, Claude Code and Codex in their own panes, and a console where
+`drive` runs (`./dev/start --studio --drive <run_id>` starts it there). A plan task with
+`"controller": "interactive"` runs its lead and its reviews in those apps, with the same checks as
+background calls. The apps use your own CLI setup: the first time each opens in a folder it asks
+whether to trust it, so answer that in its pane (Claude asks once per repository). Interactive calls
+report no cost; `[review] interactive_timeout_seconds` (default 1800) and the run's call and round
+caps limit them. agy asks you before every shell command it runs as conductor.
+
 ## The runtime pin
 `[runtime]` in `orchestration/config.toml` pins the runtime:
 
@@ -117,6 +126,6 @@ roles:
 | item | status |
 |---|---|
 | bootstrap pin install, `--dev`, `--release`, error classes; doctor pin checks | fake: tested offline against local `file://` runtime repos |
-| bootstrap from the public GitHub runtime | real: a fresh copy installs the v0.3.1 pin from GitHub; doctor ok, `demo --fake` done, one tmux window per run |
+| bootstrap from the public GitHub runtime | real: a fresh copy installs the v0.4.0 pin from GitHub; doctor ok, `demo --fake` done |
 | a new project set up by Claude Code from `AGENTS.md`, then real `claude_lead` and `codex_lead` runs watched with `./dev/start` | real: both runs `done` in one round (2 calls each) |
 | `.github/workflows/ci.yml` | unverified until this repository is pushed |
