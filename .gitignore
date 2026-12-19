@@ -1,2 +1,5 @@
 .maestro/
 __pycache__/
+# Private specs, if you keep a copy here: never committed (Maestro IMPLEMENTATION_PLAN section 7)
+/docs/MULTI_LLM_ORCHESTRATION_TEMPLATE_SPEC.md
+/docs/ADAPTIVE_SEMANTIC_MEMORY_SYSTEM_SPEC.md
