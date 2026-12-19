@@ -99,8 +99,9 @@ runs `drive`. If you are agy in the conductor pane, you are the conductor:
 3. After `submit`, start the run with `./dev/start --studio --drive <run_id>` (it types `drive` into
    the console pane). Do not run `drive` in your own pane.
 4. Follow the run with `./dev/flow status <run_id>`. A question in it is the human's to answer:
-   relay it, never answer it yourself. The first time an app opens in a folder it asks whether to
-   trust it: tell the human to answer that in its pane.
+   relay it, never answer it yourself. Opening the studio starts Claude Code and Codex idle, so a new
+   repository's trust prompt shows in their panes right away: tell the human to answer it there before
+   the run. If an app shows a menu, Maestro waits for the human's answer; never answer it yourself.
 
 ## Rules
 1. Stay inside the files your task owns. Product code and tests live in this repository's own
