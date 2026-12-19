@@ -67,7 +67,8 @@ switches back. `Ctrl-b w` picks a window from a list; `Ctrl-b n` / `Ctrl-b p` go
 `"controller": "interactive"` runs its lead and its reviews in those apps, with the same checks as
 background calls. The apps use your own CLI setup: the studio starts Claude Code and Codex idle when it opens, so a
 new repository's trust prompt appears right away in each pane; answer it there (no model call is made).
-If an app shows a menu later (Codex's rate-limit or update menu), Maestro waits for your answer. Interactive calls
+If an app shows a menu later (Codex's rate-limit or update menu), Maestro waits for your answer; if an app hits
+its plan's usage limit, the call stops at once with the app's message instead of waiting for the timeout. Interactive calls
 report no cost; `[review] interactive_timeout_seconds` (default 1800) and the run's call and round
 caps limit them. agy asks you before every shell command it runs as conductor.
 
@@ -127,6 +128,6 @@ roles:
 | item | status |
 |---|---|
 | bootstrap pin install, `--dev`, `--release`, error classes; doctor pin checks | fake: tested offline against local `file://` runtime repos |
-| bootstrap from the public GitHub runtime | real: a fresh copy installs the v0.4.1 pin from GitHub; doctor ok, `demo --fake` done |
+| bootstrap from the public GitHub runtime | real: a fresh copy installs the v0.4.2 pin from GitHub; doctor ok, `demo --fake` done |
 | a new project set up by Claude Code from `AGENTS.md`, then real `claude_lead` and `codex_lead` runs watched with `./dev/start` | real: both runs `done` in one round (2 calls each) |
 | `.github/workflows/ci.yml` | unverified until this repository is pushed |
