@@ -21,9 +21,10 @@ private fork, bootstrap uses only your existing git credentials (SSH key, creden
 If the runtime is not installed, `./dev/flow doctor` prints the install command.
 
 **With a coding agent:** open Claude Code or Codex in the new repository and ask it to initialize the
-project. `AGENTS.md` gives it the whole sequence (install, checks, project rules and skills, a first
-run from `orchestration/examples/`) and marks the steps that need your answer: models and spending,
-Slack, and pushing.
+project. `AGENTS.md` holds the standing rules and points to a guide per situation in
+`orchestration/guides/`: `initialize.md` (install, checks, project rules and skills, models), `run-work.md`,
+`studio.md` and `slack.md`. The guides mark the steps that need your answer: models and spending, Slack,
+and pushing.
 
 ## Running a piece of work
 Work in a normal folder: Claude Code refuses to edit anything under `~/.claude/`.
