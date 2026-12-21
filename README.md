@@ -91,6 +91,9 @@ file, every runtime module), and only then switches the `.maestro/toolenv` symli
 
 - **Upgrade**: change `rev` and `version` together, then `./dev/bootstrap`, `./dev/flow doctor`,
   `./dev/flow demo --fake`. If doctor reports an unsupported schema, migrate or stay on the old pin.
+  If a command answers `schema_outdated`, the new runtime cannot read the old run state (0.4.5 to 0.5.0 is such a
+  step): finish runs in progress on the old pin, then move `.maestro/state.sqlite3*`, `.maestro/runs/` and
+  `.maestro/memory/` aside.
 - **Roll back**: restore the previous `rev`/`version` and run `./dev/bootstrap`. A failed or interrupted
   install keeps the previous one; concurrent bootstraps wait for each other.
 - **Errors** are reported as a *permission* error (repository missing or unreadable; check with
