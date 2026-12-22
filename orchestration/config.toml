@@ -4,8 +4,8 @@
 # The runtime this project is pinned to. Upgrade or roll back by changing git/rev/version together,
 # then: ./dev/bootstrap && ./dev/flow doctor && ./dev/flow demo --fake
 git = "https://github.com/HyunYoung-Jeong/maestro.git"
-rev = "c2148ec6705e0877b7e5b79873f3c31d2d4935fa"  # full 40-hex maestro commit SHA (all zeros: not set yet)
-version = "0.5.0"                                  # maestro-runtime version at that commit
+rev = "f52a8dfeaf09b7704bd42add24ff03cfaf759e97"  # full 40-hex maestro commit SHA (all zeros: not set yet)
+version = "0.6.0"                                  # maestro-runtime version at that commit
 schemas = {brief = 2, plan = 3}                    # spec schema versions this project's runs use
 
 [adapters]

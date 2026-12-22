@@ -29,8 +29,8 @@ and pushing.
 ## Profiles
 `profiles/research/` turns a new project into one for data analyses and numerical experiments: an `analysis`
 check whose metrics and output files are recorded, methodological review focus, an experiment ledger and a
-guide. Apply it once with `python3 profiles/research/apply.py` (see its README). It needs a runtime newer than
-the 0.5.0 pin.
+guide. Apply it once with `python3 profiles/research/apply.py` (see its README). It needs maestro 0.6.0 or
+newer (the pin here).
 
 ## Running a piece of work
 Work in a normal folder: Claude Code refuses to edit anything under `~/.claude/`.
