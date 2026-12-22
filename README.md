@@ -26,6 +26,12 @@ project. `AGENTS.md` holds the standing rules and points to a guide per situatio
 `studio.md` and `slack.md`. The guides mark the steps that need your answer: models and spending, Slack,
 and pushing.
 
+## Profiles
+`profiles/research/` turns a new project into one for data analyses and numerical experiments: an `analysis`
+check whose metrics and output files are recorded, methodological review focus, an experiment ledger and a
+guide. Apply it once with `python3 profiles/research/apply.py` (see its README). It needs a runtime newer than
+the 0.5.0 pin.
+
 ## Running a piece of work
 Work in a normal folder: Claude Code refuses to edit anything under `~/.claude/`.
 ```bash

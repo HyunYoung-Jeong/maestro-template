@@ -34,9 +34,11 @@ For data analyses and numerical experiments. Read `run-work.md` first; this guid
 - `experiments/run.py` (the `analysis` check) runs every module and writes `metrics.json` with the
   environment (`experiments/maestro_env.py`: Python, platform, lock file hash). The runtime hashes every
   output file and shows reviewers the metrics and the file list, never the files themselves.
-- Data is read from a path outside the repository or a git-ignored directory; never commit raw data, and
-  never put private or personal data in a prompt, the brief, a ledger entry or a metric.
+- Data is read from an absolute path outside the repository. Checks run in a separate checkout of the
+  candidate commit, so a git-ignored `data/` folder of your own checkout is not there. Never commit raw
+  data, and never put private or personal data in a prompt, the brief, a ledger entry or a metric.
 
 ## After the run
-- The reviewed result is on `maestro/<run_id>/<task>`; `result.md` lists the final check's metrics.
+- The reviewed result is on `maestro/<run_id>/<task>` (`maestro/<run_id>/integration` in `parallel` mode);
+  `result.md` lists the final check's metrics.
 - Merge it with the human's approval **[ask]**, like any run.

@@ -19,8 +19,15 @@ def main() -> int:
     files = [p for p in sorted((HERE / "files").rglob("*")) if p.is_file() and "__pycache__" not in p.parts]
     for src in files:
         rel = src.relative_to(HERE / "files").as_posix()
-        if (ROOT / rel).exists() and rel not in REPLACES:
+        dst = ROOT / rel
+        if (dst.exists() or dst.is_symlink()) and (rel not in REPLACES or not dst.is_file()):
             sys.exit(f"research profile: {rel} already exists; move it aside or merge it by hand")
+        if bad := next((q for q in dst.parents if q != ROOT and ROOT in q.parents and
+                        (q.is_symlink() or (q.exists() and not q.is_dir()))), None):
+            sys.exit(f"research profile: {bad.relative_to(ROOT)} is not a directory")
+    if not agents.is_file():
+        sys.exit("research profile: AGENTS.md is missing")
+    new_agents = agents.read_text("utf-8") + (HERE / "AGENTS.append.md").read_text("utf-8")
     new_config = config.read_text("utf-8") + (HERE / "config.append.toml").read_text("utf-8")
     try:
         tomllib.loads(new_config)
@@ -32,7 +39,7 @@ def main() -> int:
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src, dst)
     config.write_text(new_config, "utf-8")
-    agents.write_text(agents.read_text("utf-8") + (HERE / "AGENTS.append.md").read_text("utf-8"), "utf-8")
+    agents.write_text(new_agents, "utf-8")
     print(f"research profile applied: {len(files)} files, config.toml and AGENTS.md extended; commit them")
     return 0
 
