@@ -138,6 +138,6 @@ roles:
 | item | status |
 |---|---|
 | bootstrap pin install, `--dev`, `--release`, error classes; doctor pin checks | fake: tested offline against local `file://` runtime repos |
-| bootstrap from the public GitHub runtime | real: a fresh copy installs the v0.5.0 pin from GitHub (and rolls back to v0.4.5 and forward again); doctor ok, `demo --fake` done |
+| bootstrap from the public GitHub runtime | real: a fresh copy installs the v0.6.0 pin from GitHub; doctor ok; with the research profile applied, an analysis run (fake models) is done. Earlier: the v0.5.0 pin, rolled back to v0.4.5 and forward again |
 | a new project set up by Claude Code from `AGENTS.md`, then real `claude_lead` and `codex_lead` runs watched with `./dev/start` | real: both runs `done` in one round (2 calls each) |
 | `.github/workflows/ci.yml` | unverified until this repository is pushed |
