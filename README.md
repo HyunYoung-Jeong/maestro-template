@@ -21,9 +21,10 @@ private fork, bootstrap uses only your existing git credentials (SSH key, creden
 If the runtime is not installed, `./dev/flow doctor` prints the install command.
 
 **With a coding agent:** open Claude Code or Codex in the new repository and ask it to initialize the
-project. `AGENTS.md` gives it the whole sequence (install, checks, project rules and skills, a first
-run from `orchestration/examples/`) and marks the steps that need your answer: models and spending,
-Slack, and pushing.
+project. `AGENTS.md` holds the standing rules and points to a guide per situation in
+`orchestration/guides/`: `initialize.md` (install, checks, project rules and skills, models), `run-work.md`,
+`studio.md` and `slack.md`. The guides mark the steps that need your answer: models and spending, Slack,
+and pushing.
 
 ## Running a piece of work
 Work in a normal folder: Claude Code refuses to edit anything under `~/.claude/`.
@@ -90,6 +91,9 @@ file, every runtime module), and only then switches the `.maestro/toolenv` symli
 
 - **Upgrade**: change `rev` and `version` together, then `./dev/bootstrap`, `./dev/flow doctor`,
   `./dev/flow demo --fake`. If doctor reports an unsupported schema, migrate or stay on the old pin.
+  If a command answers `schema_outdated`, the new runtime cannot read the old run state (0.4.5 to 0.5.0 is such a
+  step): finish runs in progress on the old pin, then move `.maestro/state.sqlite3*`, `.maestro/runs/` and
+  `.maestro/memory/` aside.
 - **Roll back**: restore the previous `rev`/`version` and run `./dev/bootstrap`. A failed or interrupted
   install keeps the previous one; concurrent bootstraps wait for each other.
 - **Errors** are reported as a *permission* error (repository missing or unreadable; check with
@@ -128,6 +132,6 @@ roles:
 | item | status |
 |---|---|
 | bootstrap pin install, `--dev`, `--release`, error classes; doctor pin checks | fake: tested offline against local `file://` runtime repos |
-| bootstrap from the public GitHub runtime | real: a fresh copy installs the v0.4.5 pin from GitHub; doctor ok, `demo --fake` done |
+| bootstrap from the public GitHub runtime | real: a fresh copy installs the v0.5.0 pin from GitHub (and rolls back to v0.4.5 and forward again); doctor ok, `demo --fake` done |
 | a new project set up by Claude Code from `AGENTS.md`, then real `claude_lead` and `codex_lead` runs watched with `./dev/start` | real: both runs `done` in one round (2 calls each) |
 | `.github/workflows/ci.yml` | unverified until this repository is pushed |
