@@ -54,6 +54,13 @@ For data analyses and numerical experiments. Read `run-work.md` first; this guid
   exceeds its tolerance. A module that should vary across replicates derives its seed from that variable
   and returns it; one that must not ignores it.
 
+## Long runs
+- A check that takes hours gets `detached = true` and a `timeout_seconds` that covers it: it runs in its own
+  process group and checkout, a stopped `drive` reattaches when it starts again, and `flow cancel` kills it.
+- `[compute] budget_seconds` in `config.toml` caps what runs without asking: a check whose
+  `timeout_seconds` times its `reproduce.runs` is longer parks the run, and the person approves it for the
+  run through the question box (`approve_compute`).
+
 ## After the run
 - The reviewed result is on `maestro/<run_id>/<task>` (`maestro/<run_id>/integration` in `parallel` mode);
   `result.md` lists the final check's metrics.

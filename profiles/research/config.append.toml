@@ -9,6 +9,12 @@ timeout_seconds = 3600
 # Registered inputs (orchestration/data.toml, ADR-0025) and a reproduction (ADR-0024), when the task needs them:
 # data = ["sample"]
 # reproduce = {runs = 3, tolerance = {e_001__mean = 1e-9}}
+# A run of hours: its own process group; a restarted drive reattaches (ADR-0026).
+# detached = true
+
+# Checks longer than this (timeout_seconds x reproduce runs) need a person's approval first (ADR-0026).
+# [compute]
+# budget_seconds = 7200
 
 # The experiment ledger joins the context bundle, like docs/decisions (ADR-0023).
 [context]
