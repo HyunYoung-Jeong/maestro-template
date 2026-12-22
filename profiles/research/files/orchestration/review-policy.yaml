@@ -1,7 +1,8 @@
 # Risk-based review routing, research profile. Every task gets the counterpart's independent initial
 # review (the runtime's floor). A task that touches experiments/ or src/analysis/ is an `analysis` task:
 # its plan also needs a blind review slot (the reviewer sees the brief and the change, not the lead's
-# context), and both reviewers get the focus lines below in their prompt (ADR-0023).
+# context or the check results: it judges the method, the independent one the results), and both reviewers
+# get the focus lines below in their prompt (ADR-0023, ADR-0027).
 schema_version: 1
 default_class: routine
 classes:

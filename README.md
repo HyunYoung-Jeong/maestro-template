@@ -56,10 +56,16 @@ git merge maestro/<run_id>/T-1                            # take the result into
   (`git log -p main..maestro/<run_id>/T-1`) and merge it yourself.
 - **If it stops in `needs_decision`** (review rounds or the call cap ran out, or a question), `status`
   prints the next command.
+- **If it stops with `evidence_incomplete`**, nothing is left to fix in the code, but the check records that
+  prove the result are missing or damaged, or a reviewer reported missing material. The question lists what.
+  Choosing the retry (or one more review round) checks and reviews the same commit again, without a lead call;
+  if it says that a worktree holds another commit, restore the named commit first.
 
 ### Watching the agents
 `./dev/start --run <run_id>` opens a tmux session with four panes: Claude's calls and Codex's calls,
-streamed live (file reads and edits, shell commands, messages, cost), the run's events, and its status.
+streamed live (file reads and edits, shell commands, messages, cost), the run's events, and its status: a
+short summary in Korean that refreshes itself, with open questions and the next command. For the same summary
+in any terminal, run `./dev/flow status <run_id> --watch` (`--once` prints it once); it only reads.
 Opening it never starts anything: run the `drive` command it prints in the bottom-right pane (`$RUN`
 style shell variables are not set inside tmux). Keys: `Ctrl-b` then an arrow moves between panes,
 `Ctrl-b z` zooms one, `Ctrl-b [` scrolls (`q` ends), `Ctrl-b d` detaches. There is one session per
@@ -138,6 +144,6 @@ roles:
 | item | status |
 |---|---|
 | bootstrap pin install, `--dev`, `--release`, error classes; doctor pin checks | fake: tested offline against local `file://` runtime repos |
-| bootstrap from the public GitHub runtime | real: a fresh copy installs the v0.6.1 pin from GitHub; doctor ok; a run parked on a missing tool, resolved with `flow decide --file`, is done (fake models). Before that, the v0.6.0 pin with the research profile: an analysis run (fake models) done. Earlier: the v0.5.0 pin, rolled back to v0.4.5 and forward again |
+| bootstrap from the public GitHub runtime | real: a fresh copy installs the v0.6.2 pin from GitHub, also with the research profile applied; doctor ok; the fake demo is done in all three modes; a run parked on damaged evidence (`evidence_incomplete`), answered with `flow decide --question`, is done without a new commit (fake models). Before that, the v0.6.1 pin: a run parked on a missing tool, resolved with `flow decide --file`, done; the v0.6.0 pin with the research profile: an analysis run (fake models) done. Earlier: the v0.5.0 pin, rolled back to v0.4.5 and forward again |
 | a new project set up by Claude Code from `AGENTS.md`, then real `claude_lead` and `codex_lead` runs watched with `./dev/start` | real: both runs `done` in one round (2 calls each) |
 | `.github/workflows/ci.yml` | unverified until this repository is pushed |

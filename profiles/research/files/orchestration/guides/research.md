@@ -23,6 +23,10 @@ For data analyses and numerical experiments. Read `run-work.md` first; this guid
   (`orchestration/review-policy.yaml`): the plan needs **two** required review slots from the counterpart,
   one `independent` (level L1) and one `blind` (level L0), each with `phases: ["initial"]`, and
   `budget.max_review_calls` must allow two calls per round.
+- The two slots have different jobs. The blind reviewer gets no check results, metrics or claims of the lead, on
+  purpose: it judges the method, logic, tests and whether the verification could catch a wrong result. The
+  independent reviewer compares the metrics and logs with every criterion. Missing results in the blind review
+  are not a defect and need no fix.
 - The lead must change files: a task that only runs existing code is still code (the experiment module
   and its ledger entry); a lead call that changes nothing stops the run.
 
@@ -33,7 +37,7 @@ For data analyses and numerical experiments. Read `run-work.md` first; this guid
   seed and return it as a metric.
 - `experiments/run.py` (the `analysis` check) runs every module and writes `metrics.json` with the
   environment (`experiments/maestro_env.py`: Python, platform, lock file hash). The runtime hashes every
-  output file and shows reviewers the metrics and the file list, never the files themselves.
+  output file and shows the independent reviewer the metrics and the file list, never the files themselves.
 - Data is read from an absolute path outside the repository. Checks run in a separate checkout of the
   candidate commit, so a git-ignored `data/` folder of your own checkout is not there. Never commit raw
   data, and never put private or personal data in a prompt, the brief, a ledger entry or a metric.

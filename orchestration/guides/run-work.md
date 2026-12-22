@@ -31,6 +31,14 @@
    `./dev/start --run <run_id>` (tmux panes following Claude's and Codex's calls live, one window per
    run; it never starts a run). A question a run asks is the human's: it is answered with
    `./dev/flow decide <run_id> --question Q-n --file answer.json` or from Slack.
+   - For a live view without tmux, the human can run `./dev/flow status <run_id> --watch`: a short, read-only
+     summary in Korean that ends with the run. For yourself use plain `status` (JSON).
+   - A stop with `evidence_incomplete` is no defect in the code: the execution evidence is missing or damaged,
+     or a reviewer reported missing material. Do not change code for it. Show the human the question, which
+     lists what is wrong. Its recovery option (retry, or one more review round) checks and reviews the same
+     commit again without a lead call. If the question says a worktree holds another commit or uncommitted
+     changes, those must be put aside and the named commit restored first: ask before you discard anything
+     **[ask]**. Then answer the question and `drive` again.
 5. `./dev/flow metrics <run_id>` writes `metrics.json`. Report the result with its label.
 6. A run never changes the human's branch: the reviewed result is on `maestro/<run_id>/<task>`
    (`maestro/<run_id>/integration` in `parallel` mode). Show the diff and merge it only with the
