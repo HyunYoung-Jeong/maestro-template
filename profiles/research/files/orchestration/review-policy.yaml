@@ -1,0 +1,28 @@
+# Risk-based review routing, research profile. Every task gets the counterpart's independent initial
+# review (the runtime's floor). A task that touches experiments/ or src/analysis/ is an `analysis` task:
+# its plan also needs a blind review slot (the reviewer sees the brief and the change, not the lead's
+# context), and both reviewers get the focus lines below in their prompt (ADR-0023).
+schema_version: 1
+default_class: routine
+classes:
+  routine:
+    min_slots:
+      - {mode: independent, phases: [initial]}
+    isolation: materialized_packet
+    reveal: after_all_initial
+  analysis:
+    min_slots:
+      - {mode: independent, phases: [initial]}
+      - {mode: blind, phases: [initial]}
+    isolation: materialized_packet
+    reveal: after_all_initial
+    focus:
+      - "Data leakage: nothing from the evaluation or test data reaches fitting, tuning, feature selection or preprocessing"
+      - "Multiple comparisons: every test or variant that was tried is counted, and the correction (or its absence) is stated"
+      - "Units and scales stay consistent through the computation and are named in the reported metrics"
+      - "Convergence: solver tolerances, step sizes, resolutions and iteration counts are shown to be sufficient, not assumed"
+      - "Randomness: seeds are fixed and recorded in metrics.json; no conclusion rests on a single seed"
+      - "The analysis follows the procedure the brief fixed in advance; any deviation is stated in the ledger, not hidden"
+      - "Every number in the ledger or a document comes from a check's metrics.json, not from text written by hand"
+rules:
+  - {paths: [experiments/, src/analysis/], class: analysis}

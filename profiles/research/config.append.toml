@@ -1,0 +1,12 @@
+
+# --- research profile ---
+# The confirmatory analysis: runs every experiments/e_*.py and writes metrics.json and figures into
+# $MAESTRO_OUTPUT_DIR (outside the tree; hashed and recorded with the check result, ADR-0022).
+[checks.analysis]
+command = ["python3", "experiments/run.py"]
+outputs = true
+timeout_seconds = 3600
+
+# The experiment ledger joins the context bundle, like docs/decisions (ADR-0023).
+[context]
+extra_dirs = ["docs/experiments"]
