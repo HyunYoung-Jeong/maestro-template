@@ -24,11 +24,14 @@ Do this once, in order. Steps marked **[ask]** need the human's answer first; do
      description says when to use it), then the steps. One procedure per skill; add one only when
      the project actually needs it. Codex does not load these: if a Codex lead needs the same
      procedure, point to the skill file from the `## Project` section.
-   - A decision in `docs/decisions/` that every task must follow gets a `topic: global` line near its top;
-     others reach a run only when they fit its task (or the brief lists them in `decision_refs`).
-   - Commit these files: Maestro's lead and reviewer calls work in git worktrees, so only committed
-     files reach them. (Whether headless calls load skills is **unverified**; rules in `AGENTS.md`
-     are the dependable channel.)
+   - A decision in `docs/decisions/` reaches a lead's context only when it fits the task; a `topic: global`
+     line near its top makes it always eligible, still within the packet budget. What a task must follow
+     goes in the brief: `decision_refs`, a constraint, or an acceptance criterion.
+   - Commit these files: Maestro's lead calls work in git worktrees, so only committed files reach
+     them. Reviewers never see this file or the skills: they get a packet with the brief, the change and
+     the checks, so a rule a reviewer must check belongs in the brief's constraints or criteria.
+     (Whether headless calls load skills is **unverified**; rules in `AGENTS.md` are the dependable
+     channel for leads.)
 6. **Models [ask].** Real runs cost money. Propose, and wait for approval of: a `model_id` (and
    `effort`) for each role the plans will use in `orchestration/models.yaml`;
    `[adapters] mode = "real"`; and limits under `[review]` (`max_real_calls`, `max_usd`,

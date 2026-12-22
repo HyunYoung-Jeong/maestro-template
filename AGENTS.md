@@ -17,7 +17,7 @@ answer first.
 
 | situation | guide |
 |---|---|
-| The project is not set up yet: no `[checks.<name>]` in `orchestration/config.toml` and no product code | `orchestration/guides/initialize.md` (once, in order) |
+| The project is not set up yet, or its setup stopped part way (no `[checks.<name>]` in `orchestration/config.toml` is a sign) | `orchestration/guides/initialize.md`: resume at the first step not done |
 | Running work through Maestro: request, brief, plan, `submit`, `drive`, merging the result | `orchestration/guides/run-work.md` |
 | You are agy in the conductor pane, or the human wants the studio (`./dev/start --studio`) | `orchestration/guides/studio.md`, with `run-work.md` |
 | Answering questions from Slack, or setting it up | `orchestration/guides/slack.md` |

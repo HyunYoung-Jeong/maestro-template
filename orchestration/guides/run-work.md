@@ -12,9 +12,11 @@
    - Unsure about something? Settle it yourself first ("Uncertainty" in `AGENTS.md`) and write the
      result into the brief as a criterion, a constraint or a `delegated_decisions` entry.
      `open_questions` is for what is left:
-     - `{"id": "OQ-1", "text": "...", "required": true, "options": [{"label": "..."}]}` stops its tasks until the
-       human answers. Use it only for a decision that is the human's, and give options when you can.
-       `task_ids` limits it to the tasks it really blocks.
+     - `{"id": "OQ-1", "text": "...", "required": true, "options": [{"label": "..."}]}` stops its tasks until
+       it is resolved. Maestro may resolve it from the project's documents when they settle it; otherwise it
+       goes to the human. Give options when you can; `task_ids` limits it to the tasks it really blocks.
+       A decision that only the human may make (spending, scope, anything irreversible) is asked and
+       answered before `submit`, not left to the run.
      - The same with `"required": false` only records the question; the work goes on. Put the assumption you made
        in `text`.
      - A plain string counts as required.
