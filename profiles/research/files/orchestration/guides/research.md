@@ -38,6 +38,22 @@ For data analyses and numerical experiments. Read `run-work.md` first; this guid
   candidate commit, so a git-ignored `data/` folder of your own checkout is not there. Never commit raw
   data, and never put private or personal data in a prompt, the brief, a ledger entry or a metric.
 
+## Data
+- Register each input once in `orchestration/data.toml` (`[data.<id>]` with `path`, `sha256` from
+  `./dev/flow data --hash PATH`, `sensitivity = "public"` or `"private"`), and list it on the check
+  (`data = ["<id>"]`). The check reads it from `$MAESTRO_DATA_<ID>`; an experiment module reads that
+  variable, never a hard-coded path.
+- `submit` freezes the registered hashes. A check whose data changed does not run, and one that changes its
+  data fails: re-register (new hash) only with the human's approval **[ask]**, and record why in the ledger.
+- A check that reads `private` data never shows its log to a model; only its metrics leave. Choose metrics
+  that reveal no individual record.
+
+## Reproduction
+- A result that must reproduce gets `reproduce = {runs = 3, tolerance = {e_001__mean = 1e-9}}` on its
+  check: the runtime runs it 3 times with `$MAESTRO_REPLICATE` = 1, 2, 3 and fails it when a metric's spread
+  exceeds its tolerance. A module that should vary across replicates derives its seed from that variable
+  and returns it; one that must not ignores it.
+
 ## After the run
 - The reviewed result is on `maestro/<run_id>/<task>` (`maestro/<run_id>/integration` in `parallel` mode);
   `result.md` lists the final check's metrics.
