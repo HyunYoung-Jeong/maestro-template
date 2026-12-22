@@ -23,6 +23,6 @@ classes:
       - "Convergence: solver tolerances, step sizes, resolutions and iteration counts are shown to be sufficient, not assumed"
       - "Randomness: seeds are fixed and recorded in metrics.json; no conclusion rests on a single seed"
       - "The analysis follows the procedure the brief fixed in advance; any deviation is stated in the ledger, not hidden"
-      - "Every number in the ledger or a document comes from a check's metrics.json, not from text written by hand"
+      - "Every reported result in the ledger or a document comes from a check's metrics.json, not from text written by hand (procedure parameters fixed in the brief may be restated)"
 rules:
   - {paths: [experiments/, src/analysis/], class: analysis}
