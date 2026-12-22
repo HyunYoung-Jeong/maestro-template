@@ -26,6 +26,12 @@ project. `AGENTS.md` holds the standing rules and points to a guide per situatio
 `studio.md` and `slack.md`. The guides mark the steps that need your answer: models and spending, Slack,
 and pushing.
 
+## Profiles
+`profiles/research/` turns a new project into one for data analyses and numerical experiments: an `analysis`
+check whose metrics and output files are recorded, methodological review focus, an experiment ledger and a
+guide. Apply it once with `python3 profiles/research/apply.py` (see its README). It needs maestro 0.6.0 or
+newer (the pin here).
+
 ## Running a piece of work
 Work in a normal folder: Claude Code refuses to edit anything under `~/.claude/`.
 ```bash
@@ -132,6 +138,6 @@ roles:
 | item | status |
 |---|---|
 | bootstrap pin install, `--dev`, `--release`, error classes; doctor pin checks | fake: tested offline against local `file://` runtime repos |
-| bootstrap from the public GitHub runtime | real: a fresh copy installs the v0.5.0 pin from GitHub (and rolls back to v0.4.5 and forward again); doctor ok, `demo --fake` done |
+| bootstrap from the public GitHub runtime | real: a fresh copy installs the v0.6.0 pin from GitHub; doctor ok; with the research profile applied, an analysis run (fake models) is done. Earlier: the v0.5.0 pin, rolled back to v0.4.5 and forward again |
 | a new project set up by Claude Code from `AGENTS.md`, then real `claude_lead` and `codex_lead` runs watched with `./dev/start` | real: both runs `done` in one round (2 calls each) |
 | `.github/workflows/ci.yml` | unverified until this repository is pushed |
