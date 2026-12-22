@@ -3,9 +3,10 @@
 An overlay for projects that run data analyses and numerical experiments through Maestro. It adds
 conventions only; the runtime is the same.
 
-**Runtime.** The profile uses features of maestro 0.6.0 (check `outputs`, `data`, `reproduce` and `detached`,
-review `focus`, `[context] extra_dirs`; ADR-0022 to ADR-0026 of the maestro repository), the version this
-template pins. With an older pin, `submit` refuses the profile's review policy (`focus` is an unknown key).
+**Runtime.** The profile needs maestro 0.6.0 or newer (check `outputs`, `data`, `reproduce` and `detached`,
+review `focus`, `[context] extra_dirs`; ADR-0022 to ADR-0026 of the maestro repository); this
+template's pin is new enough. With an older pin, `submit` refuses the profile's review policy (`focus` is
+an unknown key).
 
 **Apply it once**, right after creating the project from the template, then commit:
 ```bash
