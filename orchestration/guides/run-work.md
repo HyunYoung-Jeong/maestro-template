@@ -1,5 +1,7 @@
 # Running a piece of work
 
+If the work continues or changes something a run already did, read "Continue or follow up" below first.
+
 1. Write the request as plain text (see `orchestration/examples/request.md`), then
    `./dev/flow new --topic <short-name>` (prints `run_id`) and
    `./dev/flow attach-request <run_id> --file <request.md>`. Keep the request, brief and plan out of
@@ -39,7 +41,70 @@
      commit again without a lead call. If the question says a worktree holds another commit or uncommitted
      changes, those must be put aside and the named commit restored first: ask before you discard anything
      **[ask]**. Then answer the question and `drive` again.
+   - A stop because a budget ran out: see "When a budget runs out" below.
 5. `./dev/flow metrics <run_id>` writes `metrics.json`. Report the result with its label.
 6. A run never changes the human's branch: the reviewed result is on `maestro/<run_id>/<task>`
    (`maestro/<run_id>/integration` in `parallel` mode). Show the diff and merge it only with the
-   human's approval **[ask]**.
+   human's approval **[ask]**. `done` means that this commit passed the registered checks and the required
+   reviews with no finding left that needs a fix, or that a person dismissed what was left. It does not mean
+   merged: report the two separately.
+
+## Continue or follow up
+`new` always creates another run, also for the same topic. Look for an existing one first: `ls .maestro/runs/`,
+then `./dev/flow status <run_id>` (topic, state, `base_sha`, next command).
+- **Any other state than `done` or `cancelled`:** go on with that run, not a second one for the same work: `drive`
+  it, or use its `next_command` if it waits for a decision or was interrupted. A changed brief or plan is submitted
+  to the same run as its next version (refused in `needs_decision` and `interrupted`: settle that first).
+- **`done` or `cancelled`:** the run is closed for good, so a change needs a new run. First run
+  `./dev/flow metrics <run_id>` and read the final candidate SHA in `.maestro/runs/<run_id>/result.md`.
+  `git merge-base --is-ancestor <candidate_sha> HEAD` exits 0 if your branch already contains it (a squash
+  merge does not show).
+
+The base of a new run is the commit at `HEAD` of the checkout where you call `new`. There is no option for
+another base, and uncommitted changes are not in it. To build on a candidate that is not merged, do not merge
+it into `main` first; start a branch at it:
+```bash
+git status --short                        # not empty: see "Keep what is there"
+git switch -c <new-branch> <candidate_sha>
+./dev/flow new --topic <short-name>       # the printed base_sha must be <candidate_sha>
+```
+- Never switch to or commit on `maestro/<run_id>/<task>` itself: it holds the candidate as it was reviewed.
+- Settings in `orchestration/` are read from the checkout, so do not switch branches while a run is driving.
+  Tell the human which branch the checkout is on, and switch back when the follow-up has ended.
+- The new run repeats the checks, but its reviewers see only the diff since its base and the files it changes.
+  Its `done` does not cover findings or missing reviews of the old candidate: name them in the new brief.
+- Its result contains the old candidate's commits, so merging it merges both. Show the whole diff
+  (`git diff main...maestro/<new_run_id>/<task>`) when you ask.
+
+**Keep what is there.** Uncommitted changes, in the checkout or in a run's worktree
+(`git -C .maestro/worktrees/<run_id>/<task> status --short`), are not yours: ask before you commit, stash or
+discard them **[ask]**. `.maestro/` is ignored by git and holds the only copy of a run's logs, metrics and
+reviews. Do not delete it (`git clean -x` would), a run's worktree or a `maestro/` branch without approval
+**[ask]**.
+
+## When a budget runs out
+The run stops in `needs_decision` with a question. Two separate limits can cause it:
+
+| limit | set in | counts | reason in the stop | option in the question |
+|---|---|---|---|---|
+| review budget | the plan's `budget` | review rounds and planned review calls, per plan version | `review_budget_exhausted`, `checks_fix_budget_exhausted` | one more review round |
+| real model calls | `[review] max_real_calls` (default 6 per run) | every real call: leads, reviewers, specialists, retries | `real_call_cap` | 3 more real calls |
+
+One more review round does not raise the cap on real calls: it needs a lead call for the fix and a call per
+review slot, so the run may stop again at `real_call_cap`. Say so when you ask.
+
+What the human can choose:
+- **One more round** (or more calls): for this run only. After `drive`, the lead fixes the open findings and the
+  new candidate is checked and reviewed. It may still end with findings.
+- **Hold:** nothing runs and nothing is lost. The run stays in `needs_decision`, `drive` does not move it, and the
+  same question can be answered later. Hold is neither an end nor an acceptance.
+- **Cancel** (`./dev/flow cancel <run_id>`, not an option in the question): ends the run for good. Its questions
+  close and it cannot be resumed; only a new run can go on. Its branch, worktree and records stay.
+
+None of these accepts the candidate with its open findings. If the human merges it anyway, report an unfinished
+run whose candidate was merged by their decision, not a `done` run.
+
+Ask **[ask]**: show the open findings, the rounds used (`./dev/flow report <run_id>`), what each choice costs or
+closes, and the one you recommend. Take the option ids from `./dev/flow questions <run_id>` and answer with
+`{"choice": "<id>"}` or `{"hold": true}` through `decide --question`. Without a clear answer, leave the question
+open; never hold, cancel or add budget (a new plan version counts its rounds from zero) on your own.
